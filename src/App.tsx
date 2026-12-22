@@ -47,7 +47,6 @@ function Requisites() {
       <dt>Адрес</dt><dd>{payer.address}</dd>
       <dt>Эл. почта</dt><dd>{payer.email}</dd>
     </dl>
-    <p className="notice">{payer.note}</p>
   </>
 }
 

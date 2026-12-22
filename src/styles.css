@@ -235,7 +235,6 @@ dialog p { font-size: 14px; margin: 12px 0 }
 .document svg { color: var(--accent) }
 dialog .download { margin-top: 10px }
 .actions { justify-content: end; gap: 10px; margin-top: 22px }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 16px 25px; padding-block: 14px; font-size: 14px }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 16px 25px; padding-top: 14px; font-size: 14px }
 dt { color: var(--secondary) }
 dd { font-weight: 550; overflow-wrap: anywhere }
-.notice { padding: 12px; background: #f6f7f9; border-radius: 10px; font-size: 13px; margin-bottom: 0 }

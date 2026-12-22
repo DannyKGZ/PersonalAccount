@@ -84,14 +84,17 @@ test('Фильтры и поиск на телефоне сохраняют об
   await expect(page.locator('tbody tr')).toHaveCount(10)
 })
 
-test('Все реквизиты доступны в диалоге, Escape его закрывает', async ({page}) => {
-  await page.getByText('Реквизиты покупателя').click()
-  const {name, inn, kpp, address, email} = order.payer
-  for (const field of [name, inn, kpp, address, email]) {
-    await expect(page.getByRole('dialog')).toContainText(field)
+test('Оба входа в реквизиты показывают данные без повтора предупреждения', async ({page}) => {
+  const {name, inn, kpp, address, email, note} = order.payer
+  const dialog = page.getByRole('dialog')
+  for (const label of ['Реквизиты покупателя', name]) {
+    await page.getByRole('button', {name: label}).click()
+    await expect(dialog.locator('dd')).toHaveText([name, inn, kpp, address, email])
+    await expect(dialog).not.toContainText(note)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
   }
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('footer')).toContainText('Все данные учебные')
 })
 
 test('Согласование и оплата независимы, обновление сбрасывает демо', async ({page}) => {
