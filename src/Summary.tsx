@@ -10,7 +10,7 @@ export function DownloadInvoice() {
   )
 }
 
-function Steps({ step }: { step: number }) {
+function Steps({ step, onStage }: { step: number; onStage: (step: number) => void }) {
   return (
     <ol className="steps" aria-label="Этапы обработки">
       {stages.map((name, i) => {
@@ -18,8 +18,11 @@ function Steps({ step }: { step: number }) {
         return (
           <li key={name} className={done ? 'done' : i === step ? 'current' : ''}
             aria-current={i === step ? 'step' : undefined}>
-            <span className="marker">{done && <Check size={14} strokeWidth={3} />}</span>
-            <span>{name}{done && <span className="sr-only">, пройдено</span>}</span>
+            <button type="button" className="step-button" disabled={i > step}
+              aria-haspopup={i <= step ? 'dialog' : undefined} onClick={() => onStage(i)}>
+              <span className="marker">{done && <Check size={14} strokeWidth={3} />}</span>
+              <span>{name}{done && <span className="sr-only">, пройдено</span>}</span>
+            </button>
           </li>
         )
       })}
@@ -48,10 +51,10 @@ function Description({ view, onReview }: { view: OrderView; onReview: () => void
   }
 }
 
-export function Summary({ view, onReview }: { view: OrderView; onReview: () => void }) {
+export function Summary({ view, onReview, onStage }: { view: OrderView; onReview: () => void; onStage: (step: number) => void }) {
   const paid = view.payment === 'paid'
   return (
-    <section className="overview" aria-label="Состояние заявки" aria-live="polite">
+    <section className="overview" data-scenario={view.scenario} aria-label="Состояние заявки" aria-live="polite">
       <div className="card tracking">
         <div className="tracking-content">
           <div className="description">
@@ -60,7 +63,7 @@ export function Summary({ view, onReview }: { view: OrderView; onReview: () => v
           </div>
           <div className="illustration"><img src={artwork} alt="" width="720" height="480" /></div>
         </div>
-        <Steps step={view.step} />
+        <Steps step={view.step} onStage={onStage} />
       </div>
       <section className="card invoice" aria-label="Счёт и оплата">
         {view.hasInvoice ? <>

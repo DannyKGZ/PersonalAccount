@@ -147,3 +147,35 @@ test.describe('Телефон с сенсорным экраном', () => {
     }
   })
 })
+
+test('Этапы доступны только до текущего, просмотр не меняет сценарий', async ({page}) => {
+  const selector = page.getByTitle('Сменить сценарий заявки')
+  await expect(page.locator('.title-row').getByTitle('Сменить сценарий заявки')).toBeVisible()
+  await expect(page.locator('header').getByTitle('Сменить сценарий заявки')).toHaveCount(0)
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({width, height: 900})
+    const demo = await selector.boundingBox()
+    const requisites = await page.locator('.title-row .requisites').boundingBox()
+    expect(demo).not.toBeNull()
+    expect(requisites).not.toBeNull()
+    expect(Math.abs(demo!.y - requisites!.y)).toBeLessThan(3)
+  }
+  const names = ['Принята', 'Подбор товаров', 'Согласование', 'Подтверждена']
+  for (const [scenario, count] of [['Заявка принята', 1], ['Подбор товаров', 2], ['Нужно согласование', 3], ['Заявка подтверждена', 4], ['Оплата получена', 4]] as const) {
+    await openScenario(page, scenario)
+    const buttons = page.locator('.steps').getByRole('button')
+    await expect(buttons).toHaveCount(4)
+    for (let i = 0; i < 4; i++) {
+      if (i < count) {
+        await expect(buttons.nth(i)).toBeEnabled()
+        await buttons.nth(i).click()
+        await expect(page.getByRole('dialog').getByRole('heading', {name:names[i]})).toBeVisible()
+        await page.getByRole('button', {name:'Закрыть'}).click()
+        await expect(selector).toHaveText(scenario)
+      } else {
+        await expect(buttons.nth(i)).toBeDisabled()
+      }
+    }
+  }
+  await expect(page.locator('.invoice .badge')).toHaveText('Оплачено')
+})
