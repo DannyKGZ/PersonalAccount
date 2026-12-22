@@ -1,0 +1,102 @@
+import { readFile } from 'node:fs/promises'
+import { test, expect, type Page } from '@playwright/test'
+import order from '../src/order.json' with { type: 'json' }
+
+const formatted = (amount: number) => (amount / 100).toLocaleString('ru') + ' ₽'
+
+async function openScenario(page: Page, name: string) {
+  await page.getByRole('button', { name: /^Демо/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('h1')).toHaveText('Заявка № 853933')
+})
+
+test('10 строк, 9 предложений, сумма рассчитана в копейках', async ({ page }) => {
+  let total = 0
+  const rows = page.locator('tbody tr')
+  await expect(rows).toHaveCount(10)
+  for (const [index, item] of order.items.entries()) {
+    const row = rows.nth(index)
+    await expect(row).toContainText(item.clientName)
+    await expect(row.locator('.qty')).toContainText(item.quantity + ' ' + item.unit)
+    if (item.status === 'matched') {
+      expect(item.unitPriceKopecks! * item.quantity).toBe(item.lineTotalKopecks)
+      total += item.lineTotalKopecks!
+      await expect(row).toContainText(item.supplierName!)
+      await expect(row).toContainText(item.supplierSku!)
+      await expect(row).toContainText(formatted(item.unitPriceKopecks!))
+      await expect(row.locator('.line-total')).toContainText(formatted(item.lineTotalKopecks!))
+      await expect(row.locator('.shipping')).toContainText(item.shippingEta!.replace('-', '–'))
+    } else {
+      await expect(row).toContainText('Ждёт подбора')
+      await expect(row).not.toContainText('₽')
+    }
+  }
+  expect(total).toBe(order.totalKopecks)
+  expect(total).toBe(13178600)
+  await expect(page.locator('.amount')).toHaveText(formatted(total))
+  await expect(page.locator('.offer')).toHaveCount(9)
+})
+
+test('Скачивание из заявки и документов возвращает исходный PDF', async ({page}) => {
+  const original = await readFile('public/materials/invoice-demo.pdf')
+  for (const container of ['main', 'dialog']) {
+    if (container === 'dialog') await page.getByText('Документы', {exact:true}).click()
+    const download = page.waitForEvent('download')
+    await page.locator(container).getByRole('link', {name: /Скачать счёт/}).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('invoice-demo.pdf')
+    expect((await readFile(await file.path())).equals(original)).toBe(true)
+  }
+})
+
+test('Фильтры и поиск на телефоне сохраняют общий итог', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844})
+  await page.getByRole('button', {name:'В подборе 1'}).click()
+  await expect(page.locator('tbody tr')).toHaveCount(1)
+  await expect(page.locator('tbody')).toContainText('Тройник DN160/110 45°')
+  await expect(page.locator('.amount')).toHaveText('131 786 ₽')
+  await page.getByRole('button', {name:'Подобраны 9'}).click()
+  await expect(page.locator('tbody tr')).toHaveCount(9)
+  const search = page.getByRole('textbox')
+  for (const text of ['demo-001', 'sinikon', 'Ду110, 3 м']) {
+    await search.fill(text)
+    await expect(page.locator('tbody tr')).toHaveCount(1)
+    await expect(page.locator('tbody')).toContainText('DEMO-001')
+  }
+  await search.fill('нет совпадений')
+  await page.getByText('Показать все позиции').click()
+  await expect(page.locator('tbody tr')).toHaveCount(10)
+})
+
+test('Все реквизиты доступны в диалоге, Escape его закрывает', async ({page}) => {
+  await page.getByText('Реквизиты покупателя').click()
+  const {name, inn, kpp, address, email} = order.payer
+  for (const field of [name, inn, kpp, address, email]) {
+    await expect(page.getByRole('dialog')).toContainText(field)
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Согласование и оплата независимы, обновление сбрасывает демо', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800})
+  await openScenario(page, 'Заявка принята')
+  await expect(page.locator('main')).not.toContainText('₽')
+  await expect(page.locator('.download')).toHaveCount(0)
+  await openScenario(page, 'Нужно согласование')
+  await page.getByText('Согласовать 9 позиций').click()
+  await page.getByRole('button', { name: 'Подтвердить' }).click()
+  await expect(page.locator('.steps [aria-current]')).toContainText('Подтверждена')
+  await expect(page.locator('.invoice .badge')).toHaveText('Не оплачено')
+  await openScenario(page, 'Оплата получена')
+  await expect(page.locator('.invoice .badge')).toHaveText('Оплачено')
+  await expect(page.locator('.steps [aria-current]')).toContainText('Подтверждена')
+  await page.reload()
+  await expect(page.locator('.steps [aria-current]')).toHaveText('Подбор товаров')
+  await expect(page.locator('.invoice .badge')).toHaveText('Не оплачено')
+})
