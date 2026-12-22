@@ -148,7 +148,7 @@ test.describe('Телефон с сенсорным экраном', () => {
   })
 })
 
-test('Этапы доступны только до текущего, просмотр не меняет сценарий', async ({page}) => {
+test('Шкала показывает статус без наведения и кликов', async ({page}) => {
   const selector = page.getByTitle('Сменить сценарий заявки')
   await expect(page.locator('.title-row').getByTitle('Сменить сценарий заявки')).toBeVisible()
   await expect(page.locator('header').getByTitle('Сменить сценарий заявки')).toHaveCount(0)
@@ -161,20 +161,18 @@ test('Этапы доступны только до текущего, просм
     expect(Math.abs(demo!.y - requisites!.y)).toBeLessThan(3)
   }
   const names = ['Принята', 'Подбор товаров', 'Согласование', 'Подтверждена']
-  for (const [scenario, count] of [['Заявка принята', 1], ['Подбор товаров', 2], ['Нужно согласование', 3], ['Заявка подтверждена', 4], ['Оплата получена', 4]] as const) {
+  for (const [scenario, current] of [['Заявка принята', 0], ['Подбор товаров', 1], ['Нужно согласование', 2], ['Заявка подтверждена', 3], ['Оплата получена', 3]] as const) {
     await openScenario(page, scenario)
-    const buttons = page.locator('.steps').getByRole('button')
-    await expect(buttons).toHaveCount(4)
+    const steps = page.locator('.steps li')
+    await expect(steps).toHaveCount(4)
+    await expect(page.locator('.steps button, .steps [role=button], .steps [tabindex]')).toHaveCount(0)
+    await expect(steps.nth(current)).toHaveAttribute('aria-current', 'step')
+    await expect(steps.nth(current)).toContainText(names[current])
     for (let i = 0; i < 4; i++) {
-      if (i < count) {
-        await expect(buttons.nth(i)).toBeEnabled()
-        await buttons.nth(i).click()
-        await expect(page.getByRole('dialog').getByRole('heading', {name:names[i]})).toBeVisible()
-        await page.getByRole('button', {name:'Закрыть'}).click()
-        await expect(selector).toHaveText(scenario)
-      } else {
-        await expect(buttons.nth(i)).toBeDisabled()
-      }
+      await steps.nth(i).hover()
+      await steps.nth(i).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(selector).toHaveText(scenario)
     }
   }
   await expect(page.locator('.invoice .badge')).toHaveText('Оплачено')

@@ -10,7 +10,7 @@ export function DownloadInvoice() {
   )
 }
 
-function Steps({ step, onStage }: { step: number; onStage: (step: number) => void }) {
+function Steps({ step }: { step: number }) {
   return (
     <ol className="steps" aria-label="Этапы обработки">
       {stages.map((name, i) => {
@@ -18,11 +18,8 @@ function Steps({ step, onStage }: { step: number; onStage: (step: number) => voi
         return (
           <li key={name} className={done ? 'done' : i === step ? 'current' : ''}
             aria-current={i === step ? 'step' : undefined}>
-            <button type="button" className="step-button" disabled={i > step}
-              aria-haspopup={i <= step ? 'dialog' : undefined} onClick={() => onStage(i)}>
-              <span className="marker">{done && <Check size={14} strokeWidth={3} />}</span>
-              <span>{name}{done && <span className="sr-only">, пройдено</span>}</span>
-            </button>
+            <span className="marker">{done && <Check size={14} strokeWidth={3} />}</span>
+            <span>{name}{done && <span className="sr-only">, пройдено</span>}</span>
           </li>
         )
       })}
@@ -51,7 +48,7 @@ function Description({ view, onReview }: { view: OrderView; onReview: () => void
   }
 }
 
-export function Summary({ view, onReview, onStage }: { view: OrderView; onReview: () => void; onStage: (step: number) => void }) {
+export function Summary({ view, onReview }: { view: OrderView; onReview: () => void }) {
   const paid = view.payment === 'paid'
   return (
     <section className="overview" data-scenario={view.scenario} aria-label="Состояние заявки" aria-live="polite">
@@ -63,7 +60,7 @@ export function Summary({ view, onReview, onStage }: { view: OrderView; onReview
           </div>
           <div className="illustration"><img src={artwork} alt="" width="720" height="480" /></div>
         </div>
-        <Steps step={view.step} onStage={onStage} />
+        <Steps step={view.step} />
       </div>
       <section className="card invoice" aria-label="Счёт и оплата">
         {view.hasInvoice ? <>

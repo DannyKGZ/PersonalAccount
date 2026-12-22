@@ -3,7 +3,7 @@ import {
   Building2, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Files,
   FileText, SlidersHorizontal, X,
 } from 'lucide-react'
-import { getOrder, money, order, scenarios, stages, type Scenario } from './order'
+import { getOrder, money, order, scenarios, type Scenario } from './order'
 import { DownloadInvoice, Summary } from './Summary'
 import { Items } from './Items'
 
@@ -75,7 +75,7 @@ function CopyNumber() {
 
 export function App() {
   const [scenario, setScenario] = useState<Scenario>('matching')
-  const [modal, setModal] = useState<keyof typeof modalTitles | { step: number } | null>(null)
+  const [modal, setModal] = useState<keyof typeof modalTitles | null>(null)
   const view = getOrder(scenario)
   const close = () => setModal(null)
   function changeScenario(next: Scenario) {
@@ -115,20 +115,11 @@ export function App() {
           </button>
         </div>
       </div>
-      <Summary view={view} onReview={() => setModal('confirm')}
-        onStage={step => { if (step <= view.step) setModal({ step }) }} />
+      <Summary view={view} onReview={() => setModal('confirm')} />
       <Items key={scenario} view={view}/>
       <footer>Демонстрационный кабинет · Все данные учебные <span>Счёт не предназначен для оплаты</span></footer>
     </main>
-    {modal && <Modal title={typeof modal === 'object' ? stages[modal.step] : modalTitles[modal]} close={close}>
-      {typeof modal === 'object' && <>
-        <p>{modal.step === view.step ? 'Текущий этап заявки.' : 'Этап пройден.'}</p>
-        {modal.step === 0 && <p>Заявка № {order.number} зарегистрирована. Принято {view.items.length} позиций.</p>}
-        {modal.step === 1 && <p>Подобрано {view.matched} из {view.items.length} позиций. {view.finalSelection ? 'Подбор завершён.' : 'Уточняем наличие оставшихся позиций.'}</p>}
-        {modal.step === 2 && <p>{view.step > 2 ? 'Состав поставки согласован.' : 'Проверьте предложение поставщика перед согласованием.'} В поставку предложено {view.matched} позиций на {money(view.total)}.</p>}
-        {modal.step === 3 && <p>Состав заявки подтверждён. {view.payment === 'paid' ? 'Оплата получена.' : 'Ожидаем оплату.'}</p>}
-        <p className="muted">Просмотр этапа не изменяет статус заявки.</p>
-      </>}
+    {modal && <Modal title={modalTitles[modal]} close={close}>
       {modal === 'buyer' && <Requisites/>}
       {modal === 'orders' &&
         <button className="option" onClick={() => changeScenario(scenario)}>

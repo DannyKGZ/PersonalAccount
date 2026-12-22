@@ -239,19 +239,10 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 16px 25px; padding-top
 dt { color: var(--secondary) }
 dd { font-weight: 550; overflow-wrap: anywhere }
 
-/* Navigation through available order stages */
+/* Order action controls */
 .bar .account { margin-left: auto }
 .title-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
 .title-actions .demo { margin-left: 0 }
-.step-button {
-  display: flex; flex-direction: column; align-items: center; gap: inherit;
-  font: inherit; text-align: center; color: inherit; min-width: 0;
-  border-radius: 6px; position: relative; z-index: 1;
-}
-.steps li:first-child .step-button { align-items: start; text-align: left }
-.steps li:last-child .step-button { align-items: end; text-align: right }
-.step-button:not(:disabled):hover > span:last-child { text-decoration: underline; text-underline-offset: 3px }
-.step-button:disabled { cursor: default }
 
 /* Refined buyer dashboard: restrained surface, high-contrast invoice and one primary action. */
 :root {
@@ -274,11 +265,6 @@ h1 { font-size: 32px }
 .description h2 { font-size: 26px; font-weight: 720; letter-spacing: -.04em }
 .illustration { width: 31%; right: 3%; height: calc(100% - 70px) }
 .steps { margin-top: 24px }
-.step-button { min-height: 44px; padding: 3px 4px; margin: -3px -4px 0 }
-.step-button:not(:disabled):hover { background: #f0f3f6 }
-.step-button:not(:disabled):active { background: #e2e8f0 }
-.step-button:disabled { color: #64748b }
-.step-button:focus-visible { outline-offset: 1px }
 .invoice { background: #17283e; border-color: #17283e; color: white; box-shadow: 0 3px 10px #0f172a18 }
 .invoice h2, .invoice .amount { color: white }
 .invoice .amount { font-size: 38px; font-weight: 730; font-variant-numeric: tabular-nums }
@@ -308,7 +294,9 @@ tbody tr:hover { background: #f8fafc }
 .total { background: #f8fafc; border-top: 1px solid var(--border) }
 button:focus-visible, a:focus-visible { outline: 3px solid #2876b5; outline-offset: 3px }
 .invoice button:focus-visible, .invoice a:focus-visible { outline-color: #fbbf24 }
-button, .button, .step-button { touch-action: manipulation }
+button, .button { touch-action: manipulation }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important }
 }
+
+.steps li { cursor: default }
