@@ -5,9 +5,10 @@ import order from '../src/order.json' with { type: 'json' }
 const formatted = (amount: number) => (amount / 100).toLocaleString('ru') + ' ₽'
 
 async function openScenario(page: Page, name: string) {
-  await page.getByRole('button', { name: /^Демо/ }).click()
+  await page.getByTitle('Сменить сценарий заявки').click()
   await page.getByRole('dialog').getByRole('button', { name }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByTitle('Сменить сценарий заявки')).toHaveText(name)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -42,16 +43,26 @@ test('10 строк, 9 предложений, сумма рассчитана �
   await expect(page.locator('.offer')).toHaveCount(9)
 })
 
-test('Скачивание из заявки и документов возвращает исходный PDF', async ({page}) => {
+async function checkInvoice(page: Page, touch = false) {
   const original = await readFile('public/materials/invoice-demo.pdf')
   for (const container of ['main', 'dialog']) {
-    if (container === 'dialog') await page.getByText('Документы', {exact:true}).click()
+    if (container === 'dialog') {
+      const documents = page.getByRole('button', { name: 'Документы' })
+      if (touch) await documents.tap()
+      else await documents.click()
+    }
     const download = page.waitForEvent('download')
-    await page.locator(container).getByRole('link', {name: /Скачать счёт/}).click()
+    const link = page.locator(container).getByRole('link', {name: /Скачать счёт/})
+    if (touch) await link.tap()
+    else await link.click()
     const file = await download
     expect(file.suggestedFilename()).toBe('invoice-demo.pdf')
     expect((await readFile(await file.path())).equals(original)).toBe(true)
   }
+}
+
+test('Скачивание из заявки и документов возвращает исходный PDF', async ({page}) => {
+  await checkInvoice(page)
 })
 
 test('Фильтры и поиск на телефоне сохраняют общий итог', async ({page}) => {
@@ -91,12 +102,42 @@ test('Согласование и оплата независимы, обнов�
   await openScenario(page, 'Нужно согласование')
   await page.getByText('Согласовать 9 позиций').click()
   await page.getByRole('button', { name: 'Подтвердить' }).click()
+  await expect(page.getByTitle('Сменить сценарий заявки')).toHaveText('Заявка подтверждена')
   await expect(page.locator('.steps [aria-current]')).toContainText('Подтверждена')
   await expect(page.locator('.invoice .badge')).toHaveText('Не оплачено')
   await openScenario(page, 'Оплата получена')
   await expect(page.locator('.invoice .badge')).toHaveText('Оплачено')
   await expect(page.locator('.steps [aria-current]')).toContainText('Подтверждена')
   await page.reload()
+  await expect(page.getByTitle('Сменить сценарий заявки')).toHaveText('Подбор товаров')
   await expect(page.locator('.steps [aria-current]')).toHaveText('Подбор товаров')
   await expect(page.locator('.invoice .badge')).toHaveText('Не оплачено')
+})
+
+test.describe('Телефон с сенсорным экраном', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('Обе кнопки скачивают счёт по касанию', async ({ page }) => {
+    await checkInvoice(page, true)
+  })
+
+  test('Выбор сценария, поворот экрана и отмена согласования', async ({ page }) => {
+    const selector = page.getByTitle('Сменить сценарий заявки')
+    const dialog = page.getByRole('dialog')
+    await expect(selector).toHaveText('Подбор товаров')
+    for (const name of ['Заявка принята', 'Подбор товаров', 'Нужно согласование', 'Заявка подтверждена', 'Оплата получена']) {
+      await selector.tap()
+      await expect(dialog.locator('[aria-pressed=true]')).toContainText(await selector.innerText())
+      await dialog.getByRole('button', { name }).tap()
+      await expect(selector).toHaveText(name)
+      if (name === 'Нужно согласование') {
+        await page.locator('.review').tap()
+        await page.setViewportSize({ width: 844, height: 390 })
+        await dialog.getByRole('button', { name: 'Отмена' }).tap()
+        await expect(selector).toHaveText(name)
+        await expect(page.locator('.review')).toBeVisible()
+        await page.setViewportSize({ width: 390, height: 844 })
+      }
+    }
+  })
 })

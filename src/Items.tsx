@@ -2,8 +2,12 @@ import { useState } from 'react'
 import { Clock3, PackageSearch, Search, SearchX, Truck, X } from 'lucide-react'
 import { money, type Item, type OrderView } from './order'
 
+function productName(name: string) {
+  return name.replace(/(\d) (мм?)(?=,|$)/g, '$1\u00a0$2')
+}
+
 function Offer({ item, final }: { item: Item; final: boolean }) {
-  if (item.status !== 'matched') {
+  if (item.status !== 'matched' || !item.supplierName) {
     return <span className={'pending' + (final ? ' excluded' : '')}>
       {final ? <X size={15}/> : <Clock3 size={15}/>}
       {final ? 'Нет в наличии' : 'Ждёт подбора'}
@@ -14,7 +18,7 @@ function Offer({ item, final }: { item: Item; final: boolean }) {
     <span className="thumb" aria-hidden="true" style={{
       backgroundPosition: ((item.id - 1) % 3) * 50 + '% ' + Math.floor((item.id - 1) / 3) * 50 + '%',
     }} />
-    <div>{item.supplierName}<span className="sku">Арт. {item.supplierSku}</span></div>
+    <div>{productName(item.supplierName)}<span className="sku">Арт. {item.supplierSku}</span></div>
   </div>
 }
 
@@ -23,7 +27,7 @@ function Row({ item, final }: { item: Item; final: boolean }) {
   return (
     <tr>
       <td className="index">{item.id}</td>
-      <th scope="row"><span className="mobile-label">В заявке · {item.id}</span>{item.clientName}</th>
+      <th scope="row"><span className="mobile-label">В заявке · {item.id}</span>{productName(item.clientName)}</th>
       <td className="supplier"><span className="mobile-label">Предложение поставщика</span>
         <Offer item={item} final={final}/>
       </td>
@@ -35,7 +39,7 @@ function Row({ item, final }: { item: Item; final: boolean }) {
         {item.lineTotalKopecks === null ? '—' : money(item.lineTotalKopecks)}
       </td>
       <td className="shipping">
-        {eta ? <><Truck size={16} /><span><span className="mobile-inline">Отгрузка через </span>{eta}<span className="mobile-inline"> после оплаты</span></span></>
+        {eta ? <><Truck size={16} /><span><span className="mobile-inline">Отгрузка через </span>{eta}<span className="mobile-inline"> после оплаты</span></span></>
           : <span className="muted">{final ? 'Вне счёта' : 'Срок уточняется'}</span>}
       </td>
     </tr>

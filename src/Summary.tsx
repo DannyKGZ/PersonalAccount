@@ -33,7 +33,7 @@ function Description({ view, onReview }: { view: OrderView; onReview: () => void
       return <p>Приняли все {view.items.length} позиций. Дальше проверим наличие и запросим цены у поставщиков. От вас пока ничего не требуется.</p>
     case 'matching':
       return <>
-        <p>Подобрано <strong>{view.matched} из {view.items.length} позиций.</strong> Уточняем у поставщиков наличие тройника DN160/110 45°.</p>
+        <p>Подобрано <strong>{view.matched} из {view.items.length} позиций.</strong> Уточняем у поставщиков наличие тройника DN160/110 45°.</p>
         <p className="hint"><CircleCheck size={17} /> Пока от вас ничего не требуется</p>
       </>
     case 'review':
@@ -42,7 +42,7 @@ function Description({ view, onReview }: { view: OrderView; onReview: () => void
         <button className="button review" onClick={onReview}>Согласовать {view.matched} позиций</button>
       </>
     case 'approved':
-      return <p>Вы подтвердили поставку без тройника. Следующий шаг — оплата счёта. В демо выберите «Оплата получена», чтобы увидеть следующий этап.</p>
+      return <p>Вы согласовали поставку без тройника. После оплаты начнём готовить товары к отгрузке. Учебный счёт оплачивать не нужно.</p>
     case 'paid':
       return <p>Оплата получена. Отгрузим первые 7 позиций за 2–3 рабочих дня, остальные 2 — за 5–7. От вас больше ничего не требуется.</p>
   }
@@ -70,7 +70,7 @@ export function Summary({ view, onReview }: { view: OrderView; onReview: () => v
           </div>
           <div className="amount">{money(view.total)}</div>
           <p>{!view.finalSelection
-            ? <>Предварительно за {view.matched} позиций. После подбора последней сумма может измениться.</>
+            ? <>Предварительная сумма за {view.matched} позиций. После подбора тройника она может измениться.</>
             : paid ? 'Счёт сформирован до оплаты. В PDF указан статус на момент выставления.'
             : <>За {view.matched} позиций. Тройник не входит в счёт и итоговую сумму.</>}</p>
           <DownloadInvoice />

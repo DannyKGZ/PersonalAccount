@@ -9,7 +9,7 @@ import { Items } from './Items'
 
 const modalTitles = {
   buyer: 'Реквизиты покупателя',
-  demo: 'Демо-режим',
+  demo: 'Сценарий заявки',
   orders: 'Мои заявки',
   documents: 'Документы',
   confirm: 'Согласовать предложение?',
@@ -94,8 +94,9 @@ export function App() {
           </button>
           <button onClick={() => setModal('documents')}><Files size={19}/> Документы</button>
         </nav>
-        <button className="demo" onClick={() => setModal('demo')} aria-haspopup="dialog">
-          <SlidersHorizontal size={17}/><span>Демо<span className="wide">-режим</span></span><ChevronDown size={15}/>
+        <button className="demo" onClick={() => setModal('demo')} aria-haspopup="dialog"
+          title="Сменить сценарий заявки">
+          <SlidersHorizontal size={17}/><span>{view.label}</span><ChevronDown size={15}/>
         </button>
         <button className="account" onClick={() => setModal('buyer')} aria-label={order.payer.name}>
           <span className="avatar">УП</span><span className="company">{order.payer.name}</span><ChevronDown size={16}/>
@@ -130,7 +131,7 @@ export function App() {
         <DownloadInvoice/>
       </> : <p>Счёт для заявки № {order.number} появится после подбора товаров.</p>)}
       {modal === 'demo' && <>
-        <p>Выберите состояние заявки. При обновлении страницы вернутся исходные данные.</p>
+        <p>Выберите состояние заявки. После обновления страницы снова откроется «Подбор товаров».</p>
         <div className="options">
           {(Object.keys(scenarios) as Scenario[]).map(key => (
             <button key={key} className="option" aria-pressed={key === scenario} onClick={() => changeScenario(key)}>
@@ -142,7 +143,7 @@ export function App() {
         </div>
       </>}
       {modal === 'confirm' && <>
-        <p>В поставку войдут {view.matched} позиций на <strong>{money(view.total)}</strong>. Тройник DN160/110 45° (4 шт.) исключён.</p>
+        <p>В поставку войдут {view.matched} позиций на <strong>{money(view.total)}</strong>. Тройник DN160/110 45° (4 шт.) исключён.</p>
         <p>В демо согласование меняет только вид заявки. Деньги не списываются.</p>
         <div className="actions">
           <button className="button" onClick={close}>Отмена</button>
