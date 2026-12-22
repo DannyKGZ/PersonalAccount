@@ -45,6 +45,7 @@ test('10 строк, 9 предложений, сумма рассчитана �
 
 async function checkInvoice(page: Page, touch = false) {
   const original = await readFile('public/materials/invoice-demo.pdf')
+  await expect(page.locator('footer')).toContainText('Счёт не предназначен для оплаты')
   for (const container of ['main', 'dialog']) {
     if (container === 'dialog') {
       const documents = page.getByRole('button', { name: 'Документы' })
@@ -53,6 +54,8 @@ async function checkInvoice(page: Page, touch = false) {
     }
     const download = page.waitForEvent('download')
     const link = page.locator(container).getByRole('link', {name: /Скачать счёт/})
+    await expect(link).toBeVisible()
+    await expect(page.locator(container === 'main' ? '.invoice' : 'dialog')).not.toContainText('Учебный счёт')
     if (touch) await link.tap()
     else await link.click()
     const file = await download

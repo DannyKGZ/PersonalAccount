@@ -115,7 +115,7 @@ export function App() {
       </div>
       <Summary view={view} onReview={() => setModal('confirm')} />
       <Items key={scenario} view={view}/>
-      <footer>Демонстрационный кабинет · Все данные учебные</footer>
+      <footer>Демонстрационный кабинет · Все данные учебные <span>Счёт не предназначен для оплаты</span></footer>
     </main>
     {modal && <Modal title={modalTitles[modal]} close={close}>
       {modal === 'buyer' && <Requisites/>}
@@ -126,7 +126,6 @@ export function App() {
       {modal === 'documents' && (view.hasInvoice ? <>
         <div className="document"><FileText/><strong>Счёт № {order.invoice.number}</strong></div>
         <p>Заявка № {order.number} · {view.matched} позиций · {money(view.total)}</p>
-        <p>{order.invoice.note}</p>
         <DownloadInvoice/>
       </> : <p>Счёт для заявки № {order.number} появится после подбора товаров.</p>)}
       {modal === 'demo' && <>
@@ -143,7 +142,7 @@ export function App() {
       </>}
       {modal === 'confirm' && <>
         <p>В поставку войдут {view.matched} позиций на <strong>{money(view.total)}</strong>. Тройник DN160/110 45° (4 шт.) исключён.</p>
-        <p>В демо согласование меняет только вид заявки. Деньги не списываются.</p>
+        <p>Согласование не меняет статус оплаты.</p>
         <div className="actions">
           <button className="button" onClick={close}>Отмена</button>
           <button className="button primary" onClick={() => changeScenario('approved')}>Подтвердить</button>

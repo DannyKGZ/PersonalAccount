@@ -1,4 +1,4 @@
-import { Check, CircleCheck, Download, FileClock, Info } from 'lucide-react'
+import { Check, CircleCheck, Download, FileClock } from 'lucide-react'
 import { invoiceUrl, money, order, stages, type OrderView } from './order'
 import artwork from './selection.webp'
 
@@ -42,7 +42,7 @@ function Description({ view, onReview }: { view: OrderView; onReview: () => void
         <button className="button review" onClick={onReview}>Согласовать {view.matched} позиций</button>
       </>
     case 'approved':
-      return <p>Вы согласовали поставку без тройника. После оплаты начнём готовить товары к отгрузке. Учебный счёт оплачивать не нужно.</p>
+      return <p>Вы согласовали поставку без тройника. После оплаты начнём готовить товары к отгрузке.</p>
     case 'paid':
       return <p>Оплата получена. Отгрузим первые 7 позиций за 2–3 рабочих дня, остальные 2 — за 5–7. От вас больше ничего не требуется.</p>
   }
@@ -74,7 +74,6 @@ export function Summary({ view, onReview }: { view: OrderView; onReview: () => v
             : paid ? 'Счёт сформирован до оплаты. В PDF указан статус на момент выставления.'
             : <>За {view.matched} позиций. Тройник не входит в счёт и итоговую сумму.</>}</p>
           <DownloadInvoice />
-          <small><Info size={14}/> Учебный счёт, не для оплаты</small>
         </> : <div className="waiting">
           <FileClock size={30} />
           <h2>Счёт пока не выставлен</h2>

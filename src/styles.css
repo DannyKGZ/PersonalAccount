@@ -145,7 +145,7 @@ nav button:hover, nav .nav-active { color: var(--action) }
 .current .marker::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent) }
 .review { background: var(--ink); color: white; margin-top: 12px; height: 37px; border: 0 }
 .review:hover { background: #364357 }
-.invoice { padding: 24px 26px 19px }
+.invoice { padding: 28px 26px; justify-content: space-between }
 .invoice-head { justify-content: space-between; gap: 6px }
 .invoice h2 { font-size: 16px; letter-spacing: -.02em; font-weight: 600 }
 .invoice .badge { font-size: 12px; padding: 4px 10px }
@@ -153,9 +153,8 @@ nav button:hover, nav .nav-active { color: var(--action) }
 .invoice p { font-size: 14px; line-height: 1.48; margin-bottom: 19px }
 .button.primary { background: var(--action); border: 0; color: white; font-weight: 620 }
 .primary:hover { background: #b83b00 }
-.download { width: 100%; min-height: 46px; gap: 10px; margin-top: auto; font-size: 15px }
+.download { width: 100%; min-height: 46px; gap: 10px; font-size: 15px }
 .download span { padding: 2px 5px; font-size: 11px; line-height: 1.3; border-radius: 4px; background: #0000001a }
-.invoice small { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); margin-top: 12px; font-size: 12px }
 .waiting { margin: auto }
 .waiting svg { color: var(--accent) }
 .waiting h2 { margin: 14px 0 8px; font-size: 19px }
@@ -213,7 +212,8 @@ tbody tr:hover { background: #fffcf9 }
 .empty { padding: 42px 12px; text-align: center; color: var(--muted); border-block: 1px solid var(--border) }
 .empty h3 { margin: 10px 0; color: var(--ink) }
 .empty button { color: var(--dark-accent); font-size: 14px }
-footer { text-align: center; padding: 28px 0; font-size: 13px; color: var(--muted) }
+footer { text-align: center; padding: 28px 0; font-size: 13px; line-height: 1.6; color: var(--secondary) }
+footer span::before { content: '· ' }
 
 /* Диалоги */
 dialog { width: min(462px, 94%); border: 0; border-radius: 20px; padding: 0; color: inherit; box-shadow: 0 25px 100px #10172a30 }
